@@ -109,19 +109,16 @@ export default function CertificateGenerator() {
         newErrors.vatNumber = "Invalid VAT number";
       }
     }
-
     const isTinMode =
       formData.vatNumber &&
       formData.vatNumber.length >= 11 &&
       formData.vatNumber.charAt(10) === "1";
-
     if (isTinMode) {
       const tinRegex = /^\d{10}$/;
       if (!tinRegex.test(formData.organizationUnit)) {
         newErrors.organizationUnit = "Invalid TIN number (must be 10 digits)";
       }
     }
-
     if (!environment) {
       newErrors.environment = "Please select an environment";
     }
