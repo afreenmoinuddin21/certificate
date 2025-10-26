@@ -35,7 +35,7 @@ export default function CertificateGenerator() {
     vatNumber: "",
   });
   const [environment, setEnvironment] = useState("");
-  const [commonAuto, setCommonAuto] = useState(true); // whether commonName should auto-update
+  const [commonAuto, setCommonAuto] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [errors, setErrors] = useState({});
@@ -46,10 +46,8 @@ export default function CertificateGenerator() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    // if user edits commonName manually, disable auto-sync
     if (name === "commonName") {
       setCommonAuto(false);
-      // remove all whitespace characters so commonName cannot contain spaces
       const sanitized = value.replace(/\s+/g, "");
       setFormData((prev) => ({ ...prev, commonName: sanitized }));
       if (errors[name]) {
@@ -57,16 +55,13 @@ export default function CertificateGenerator() {
       }
       return;
     }
-    // If editing VAT number, keep digits only and max 15 chars
     if (name === "vatNumber") {
       const digits = value.replace(/\D/g, "").slice(0, 15);
       setFormData((prev) => {
-        // determine if we should enter TIN mode (11th digit === '1')
         const isTin = digits.length >= 11 && digits.charAt(10) === "1";
         return {
           ...prev,
           vatNumber: digits,
-          // if switching to tin mode, clear organizationUnit to force TIN entry
           organizationUnit: isTin ? "" : prev.organizationUnit,
         };
       });
@@ -76,7 +71,6 @@ export default function CertificateGenerator() {
       return;
     }
 
-    // If organizationUnit and we are in TIN mode, accept digits only and max 10
     const isTinMode =
       formData.vatNumber &&
       formData.vatNumber.length >= 11 &&
@@ -116,7 +110,6 @@ export default function CertificateGenerator() {
       }
     }
 
-    // If VAT indicates TIN mode (11th digit === '1'), organizationUnit must be 10 digits
     const isTinMode =
       formData.vatNumber &&
       formData.vatNumber.length >= 11 &&
@@ -133,7 +126,6 @@ export default function CertificateGenerator() {
       newErrors.environment = "Please select an environment";
     }
 
-    // commonName must not be empty or whitespace-only
     if (!formData.commonName || !formData.commonName.toString().trim()) {
       newErrors.commonName = "Common Name is required";
     }
@@ -160,16 +152,13 @@ export default function CertificateGenerator() {
     setIsGenerating(true);
     await new Promise((resolve) => setTimeout(resolve, 2000));
     setIsGenerating(false);
-    // build combined branches string: 1-(val)|2-(val)|3-(val)
     const b1 = formData.pcLocationBranch1 || "";
     const b2 = formData.pcLocationBranch2 || "";
     const b3 = formData.pcLocationBranch3 || "";
     const branchesCombined = `1-${b1}|2-${b2}|3-${b3}`;
 
-    // include in popup state by storing in a temporary field on formData (non-persistent)
     setFormData((prev) => ({ ...prev, _branchesCombined: branchesCombined }));
     console.log("Submitting payload, branches:", branchesCombined);
-    // capture the preview card as an image
     try {
       const html2canvas = (await import("html2canvas")).default;
       if (printRef.current) {
@@ -181,7 +170,6 @@ export default function CertificateGenerator() {
         const dataUrl = canvas.toDataURL("image/png");
         setImageDataUrl(dataUrl);
         setCanDownload(true);
-        // trigger immediate download with improved filename
         const safeName = (formData.commonName || "certificate").replace(/[^A-Za-z0-9_-]/g, "_");
         const ts = new Date();
         const pad = (n) => String(n).padStart(2, "0");
@@ -202,7 +190,6 @@ export default function CertificateGenerator() {
     setShowPopup(false);
   };
 
-  // keep commonName in sync: OrganizationName-<number> (no environment prefix)
   useEffect(() => {
     if (!commonAuto) return;
     const vat = formData.vatNumber || "";
